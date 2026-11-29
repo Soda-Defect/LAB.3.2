@@ -1,0 +1,7 @@
+#pragma once
+#include "catalog/Catalog.h"
+#include <QByteArray>
+
+void loadCatalog(Catalog &catalog, const QString &fileName);
+void saveCatalog(const Catalog &catalog, const QString &fileName);
+void saveBytes(const QString &fileName, const QByteArray &bytes);
