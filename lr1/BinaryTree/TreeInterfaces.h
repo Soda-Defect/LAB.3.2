@@ -1,8 +1,10 @@
-#pragma once
+#ifndef TREEINTERFACES_H
+#define TREEINTERFACES_H
+
 #include <string>
-#include "UnqPtr.h"
-#include "Exceptions.h"
-#include "DomainTypes.h"
+#include "smart_pointer/UnqPtr.h"
+#include "common/Exceptions.h"
+#include "domain/DomainTypes.h"
 
 enum class TraversalOrder { KLR, KRL, LRK, LKR, RLK, RKL };
 inline std::string OrderTokens(TraversalOrder o) {
@@ -45,3 +47,5 @@ template <class K, class V> class ICollection : public IEnumerable<KeyValue<K, V
     virtual int Count() const noexcept = 0;
     virtual void Clear() noexcept = 0;
 };
+
+#endif

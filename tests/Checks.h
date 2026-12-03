@@ -1,4 +1,6 @@
-#pragma once
+#ifndef CHECKS_H
+#define CHECKS_H
+
 #include <QStringList>
 
 struct CheckReport {
@@ -6,3 +8,5 @@ struct CheckReport {
     int failed = 0;
 };
 CheckReport runChecks();
+
+#endif

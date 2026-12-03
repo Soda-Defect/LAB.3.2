@@ -1,4 +1,6 @@
-#pragma once
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
 #include <QMainWindow>
 #include "catalog/Catalog.h"
 #include "benchmark/Benchmark.h"
@@ -24,3 +26,5 @@ class MainWindow final : public QMainWindow {
 public:
     MainWindow();
 };
+
+#endif

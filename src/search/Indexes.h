@@ -1,4 +1,6 @@
-#pragma once
+#ifndef INDEXES_H
+#define INDEXES_H
+
 #include "catalog/StudentRecord.h"
 #include "Dictionary.h"
 #include "smart_pointer/ShrdPtr.h"
@@ -113,3 +115,5 @@ public:
         throw InvalidArgumentException("Неизвестный тип запроса");
     }
 };
+
+#endif

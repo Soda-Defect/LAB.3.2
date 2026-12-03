@@ -1,11 +1,13 @@
-#pragma once
+#ifndef DOMAINTYPES_H
+#define DOMAINTYPES_H
+
 #include <cmath>
 #include <complex>
 #include <iomanip>
 #include <limits>
 #include <sstream>
 #include <tuple>
-#include "Exceptions.h"
+#include "common/Exceptions.h"
 
 struct Student {
     int id = 0;
@@ -203,3 +205,5 @@ template <class K, class V> struct ValueCodec<KeyValue<K, V>> {
         return {key, value};
     }
 };
+
+#endif

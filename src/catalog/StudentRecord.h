@@ -1,4 +1,6 @@
-#pragma once
+#ifndef STUDENTRECORD_H
+#define STUDENTRECORD_H
+
 #include <QString>
 #include <utility>
 #include "containers/ArrayBuffer.h"
@@ -27,3 +29,5 @@ struct Query {
 void validate(const StudentRecord &student);
 void validate(const Query &query);
 Students generateStudents(int count, bool ordered, unsigned seed);
+
+#endif

@@ -1,4 +1,6 @@
-#pragma once
+#ifndef BENCHMARK_H
+#define BENCHMARK_H
+
 #include "catalog/StudentRecord.h"
 
 struct Measurement {
@@ -13,3 +15,5 @@ struct Measurement {
 using Measurements = ArrayBuffer<Measurement>;
 Measurements compareMethods(const Students &rows, QueryKind kind, int requests);
 void saveMeasurements(const Measurements &results, const QString &fileName);
+
+#endif

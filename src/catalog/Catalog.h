@@ -1,4 +1,6 @@
-#pragma once
+#ifndef CATALOG_H
+#define CATALOG_H
+
 #include "search/Indexes.h"
 
 class Catalog {
@@ -15,3 +17,5 @@ public:
     void add(const StudentRecord &student);
     Positions search(Method method, const Query &query) const;
 };
+
+#endif

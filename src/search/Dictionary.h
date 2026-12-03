@@ -1,6 +1,8 @@
-#pragma once
+#ifndef DICTIONARY_H
+#define DICTIONARY_H
+
 #include <limits>
-#include "BinaryTree/BinaryTree.h"
+#include "binaryTree/BinaryTree.h"
 
 template<class K, class V>
 class IDictionary {
@@ -52,3 +54,5 @@ public:
         }
     }
 };
+
+#endif

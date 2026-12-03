@@ -1,5 +1,7 @@
-#pragma once
-#include "DynamicArray.h"
+#ifndef TREEENUMERATOR_H
+#define TREEENUMERATOR_H
+
+#include "containers/DynamicArray.h"
 #include "TreeInterfaces.h"
 
 template <class T> class TreeEnumerator : public IEnumerator<T> {
@@ -22,3 +24,5 @@ template <class T> class TreeEnumerator : public IEnumerator<T> {
         position_ = -1;
     }
 };
+
+#endif
