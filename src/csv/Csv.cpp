@@ -2,6 +2,7 @@
 #include <QFile>
 #include <QSaveFile>
 #include <QStringList>
+#include <utility>
 
 static const QByteArray header = "id,full_name,admission_year,group_code";
 
@@ -45,7 +46,7 @@ static int number(const QString &text, int record, const char *field) {
 }
 
 class CatalogReader {
-    ArrayBuffer<StudentRecord> rows_;
+    Students rows_;
     QStringList fields_;
     QByteArray field_;
     int record_ = 0;
@@ -53,7 +54,6 @@ class CatalogReader {
     Mode mode_ = Mode::Plain;
 
     void finishField() {
-        // Decode after a sentinel so a BOM inside a quoted value remains part of the value.
         const QByteArray input = ' ' + field_;
         auto text = QString::fromUtf8(input.constData(), input.size()).mid(1);
         if (text.toUtf8() != field_) throw ParseException(context(record_) + "Некорректный UTF-8");
@@ -70,8 +70,8 @@ class CatalogReader {
         } else {
             if (fields_.size() != 4) throw ParseException(context(record_) + "Ожидаются четыре поля");
             if (fields_[2].size() != 4) throw ParseException(context(record_) + "Год должен содержать четыре цифры");
-            rows_.Push({number(fields_[0], record_, "ID"), fields_[1],
-                        number(fields_[2], record_, "год"), fields_[3]});
+            rows_.push_back({number(fields_[0], record_, "ID"), fields_[1],
+                             number(fields_[2], record_, "год"), fields_[3]});
         }
         fields_.clear();
         ++record_;
@@ -105,7 +105,7 @@ public:
         if (mode_ == Mode::Quoted) throw ParseException(context(record_) + "Незакрытые кавычки");
         if (pending) finishRecord();
         if (record_ == 0) throw ParseException("Отсутствует заголовок CSV");
-        return rows_.ToArray();
+        return std::move(rows_);
     }
 };
 

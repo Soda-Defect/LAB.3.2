@@ -6,7 +6,7 @@ StudentsModel::StudentsModel(const Catalog &catalog, bool all, QObject *parent)
 void StudentsModel::refresh(Positions found) {
     beginResetModel();
     found_ = std::move(found);
-    count_ = all_ ? catalog_.rows().GetSize() : found_.Size();
+    count_ = all_ ? catalog_.rows().GetSize() : found_.GetSize();
     endResetModel();
 }
 int StudentsModel::rowCount(const QModelIndex &parent) const { return parent.isValid() ? 0 : count_; }

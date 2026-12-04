@@ -31,7 +31,7 @@ Students sample() {
     return rows;
 }
 void expectPositions(const Positions &actual, std::initializer_list<int> expected) {
-    require(actual.Size() == int(expected.size()), "Неверное количество записей");
+    require(actual.GetSize() == int(expected.size()), "Неверное количество записей");
     int i = 0;
     for (int position : expected) require(actual[i++] == position, "Неверная запись или порядок");
 }
@@ -106,11 +106,11 @@ CheckReport runChecks() {
                     Positions expected;
                     for (int year = low; year <= low + width; ++year)
                         for (int i = 0; i < rows.GetSize(); ++i)
-                            if (rows[i].year == year) expected.Push(i);
+                            if (rows[i].year == year) expected.push_back(i);
                     for (Method method : {Method::Tree, Method::Sorted}) {
                         auto result = catalog.search(method, {QueryKind::Range, low, low + width, {}});
-                        require(expected.Size() == result.Size(), "Пропуск записей");
-                        for (int j = 0; j < expected.Size(); ++j)
+                        require(expected.GetSize() == result.GetSize(), "Пропуск записей");
+                        for (int j = 0; j < expected.GetSize(); ++j)
                             require(expected[j] == result[j], "Несовпадение с перебором");
                     }
                 }
@@ -165,7 +165,7 @@ CheckReport runChecks() {
     check("Сравнение методов и выгрузка замеров", [&] {
         for (auto kind : {QueryKind::Year, QueryKind::Group, QueryKind::Range}) {
             auto results = compareMethods(sample(), kind, 25);
-            require(results.Size() == 2 && results[0].matches == results[1].matches &&
+            require(results.GetSize() == 2 && results[0].matches == results[1].matches &&
                     results[0].matches >= 25 && results[1].requests == 25, "Ошибка замеров");
             saveMeasurements(results, path);
             auto bytes = readFile(path);

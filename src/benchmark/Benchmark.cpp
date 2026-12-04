@@ -16,7 +16,7 @@ static Measurement measure(const Students &rows, const DynamicArray<Query> &quer
     const auto built = Clock::now();
     qint64 matches = 0;
     for (int i = 0; i < queries.GetSize(); ++i)
-        matches += index.search(queries[i]).Size();
+        matches += index.search(queries[i]).GetSize();
     const auto end = Clock::now();
     return {method, queries[0].kind, rows.GetSize(), queries.GetSize(), matches,
             elapsed(start, built), elapsed(built, end)};
@@ -32,8 +32,8 @@ Measurements compareMethods(const Students &rows, QueryKind kind, int requests) 
         queries[i] = {kind, sample.year, std::min(9999, sample.year + 2), sample.group};
     }
     Measurements result;
-    result.Push(measure<TreeIndex>(rows, queries, Method::Tree));
-    result.Push(measure<SortedIndex>(rows, queries, Method::Sorted));
+    result.push_back(measure<TreeIndex>(rows, queries, Method::Tree));
+    result.push_back(measure<SortedIndex>(rows, queries, Method::Sorted));
     if (result[0].matches != result[1].matches)
         throw OperationException("Число найденных записей для двух способов различается");
     return result;
@@ -41,7 +41,7 @@ Measurements compareMethods(const Students &rows, QueryKind kind, int requests) 
 
 void saveMeasurements(const Measurements &results, const QString &fileName) {
     QByteArray csv = "method,query_type,students,requests,matches,build_ns,search_ns\r\n";
-    for (int i = 0; i < results.Size(); ++i) {
+    for (int i = 0; i < results.GetSize(); ++i) {
         const auto &r = results[i];
         csv += (r.method == Method::Tree ? "tree," : "sorted,");
         switch (r.kind) {

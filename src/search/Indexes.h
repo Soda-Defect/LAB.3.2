@@ -6,8 +6,8 @@
 #include "smart_pointer/ShrdPtr.h"
 
 inline void appendPositions(Positions &result, const Positions &bucket) {
-    for (int i = 0; i < bucket.Size(); ++i)
-        result.Push(bucket[i]);
+    for (int i = 0; i < bucket.GetSize(); ++i)
+        result.push_back(bucket[i]);
 }
 
 template<class K>
@@ -21,10 +21,10 @@ public:
             const auto *existing = groups_.Find(key);
             if (existing) {
                 auto bucket = *existing;
-                bucket->Push(i);
+                bucket->push_back(i);
             } else {
                 auto bucket = makeShrd<Positions>();
-                bucket->Push(i);
+                bucket->push_back(i);
                 groups_.Add(key, bucket);
             }
         }
@@ -50,10 +50,10 @@ class SortedIndex {
         int end = 0;
     };
     DynamicArray<int> positions_;
-    ArrayBuffer<Group> groups_;
+    DynamicArray<Group> groups_;
 
     int bound(const K &key, bool upper) const {
-        int left = 0, right = groups_.Size();
+        int left = 0, right = groups_.GetSize();
         while (left < right) {
             int mid = left + (right - left) / 2;
             bool before = upper ? !(key < groups_[mid].key) : groups_[mid].key < key;
@@ -68,7 +68,7 @@ class SortedIndex {
         int last = groups_[end - 1].end;
         result.Reserve(last - groups_[first].first);
         for (int i = groups_[first].first; i < last; ++i)
-            result.Push(positions_[i]);
+            result.push_back(positions_[i]);
         return result;
     }
 public:
@@ -81,15 +81,15 @@ public:
         });
         for (int i = 0; i < rows.GetSize(); ++i) {
             auto key = keyOf(rows[positions_[i]]);
-            if (groups_.Empty() || groups_[groups_.Size() - 1].key != key)
-                groups_.Push({key, i, i + 1});
+            if (groups_.is_empty() || groups_.Back().key != key)
+                groups_.push_back({key, i, i + 1});
             else
-                groups_[groups_.Size() - 1].end = i + 1;
+                groups_.Back().end = i + 1;
         }
     }
     Positions exact(const K &key) const {
         int i = bound(key, false);
-        if (i == groups_.Size() || groups_[i].key != key) return {};
+        if (i == groups_.GetSize() || groups_[i].key != key) return {};
         return collect(i, i + 1);
     }
     Positions range(const K &low, const K &high) const {

@@ -13,7 +13,7 @@ target_include_directories(lr1_headers INTERFACE
     lr1
     lr1/BinaryTree
     lr1/containers
-    lr1/exceptions
+    lr1/common
     lr1/smart_pointer
 )
 

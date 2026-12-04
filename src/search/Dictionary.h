@@ -2,7 +2,8 @@
 #define DICTIONARY_H
 
 #include <limits>
-#include "binaryTree/BinaryTree.h"
+#include "BinaryTree/BinaryTree.h"
+#include "containers/LinkedList.h"
 
 template<class K, class V>
 class IDictionary {
@@ -35,19 +36,19 @@ public:
     }
     template<class Visitor>
     void VisitRange(const K &low, const K &high, Visitor visit) const {
-        ArrayBuffer<const Node<K, V> *> path;
+        LinkedList<const Node<K, V> *> path;
         auto *node = tree_.Root();
-        while (node || !path.Empty()) {
+        while (node || !path.IsEmpty()) {
             while (node) {
                 if (node->key < low) {
                     node = node->right.Get();
                 } else {
-                    path.Push(node);
+                    path.push_back(node);
                     node = node->left.Get();
                 }
             }
-            if (path.Empty()) break;
-            node = path.Pop();
+            if (path.IsEmpty()) break;
+            node = path.pop_back();
             if (high < node->key) break;
             visit(node->value);
             node = node->right.Get();

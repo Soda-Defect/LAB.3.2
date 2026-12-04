@@ -3,7 +3,7 @@
 
 #include <QString>
 #include <utility>
-#include "containers/ArrayBuffer.h"
+#include "containers/DynamicArray.h"
 
 struct StudentRecord {
     int id = 0;
@@ -13,7 +13,7 @@ struct StudentRecord {
 };
 
 using Students = DynamicArray<StudentRecord>;
-using Positions = ArrayBuffer<int>;
+using Positions = DynamicArray<int>;
 using GroupKey = std::pair<int, QString>;
 
 enum class Method { Tree, Sorted };

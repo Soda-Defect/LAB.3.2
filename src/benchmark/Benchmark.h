@@ -12,7 +12,7 @@ struct Measurement {
     qint64 buildNs = 0;
     qint64 searchNs = 0;
 };
-using Measurements = ArrayBuffer<Measurement>;
+using Measurements = DynamicArray<Measurement>;
 Measurements compareMethods(const Students &rows, QueryKind kind, int requests);
 void saveMeasurements(const Measurements &results, const QString &fileName);
 

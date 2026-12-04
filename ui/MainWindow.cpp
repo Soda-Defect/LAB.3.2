@@ -222,9 +222,9 @@ QWidget *MainWindow::benchmarkPage() {
         run([&] {
             auto outcome = watcher->result();
             if (!outcome.error.isEmpty()) throw OperationException(outcome.error.toStdString());
-            for (int i = 0; i < outcome.results.Size(); ++i) {
+            for (int i = 0; i < outcome.results.GetSize(); ++i) {
                 const auto &r = outcome.results[i];
-                history_.Push(r);
+                history_.push_back(r);
                 QStringList values{r.method == Method::Tree ? "Дерево" : "Двоичный поиск",
                     kind->itemText(static_cast<int>(r.kind)), QString::number(r.students),
                     QString::number(r.requests), QString::number(r.matches),
