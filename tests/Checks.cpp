@@ -96,6 +96,25 @@ CheckReport runChecks() {
         for (auto method : {Method::Tree, Method::Sorted})
             expectPositions(catalog.search(method, {QueryKind::Group, 2024, 2024, "Б"}), {0, 2, 5});
     });
+    check("Первый повторяющийся ID в исходном порядке", [] {
+        Catalog catalog;
+        const auto original = sample();
+        catalog.replace(original);
+        auto rows = original;
+        rows.push_back(original[0]);
+        rows.push_back(original[1]);
+        expectError([&] { catalog.replace(rows); }, "Запись 6. ID повторяется");
+
+        rows[1].fullName.clear();
+        expectError([&] { catalog.replace(rows); }, "Запись 2. Заполните ФИО");
+        rows[1] = original[1];
+        rows[5].group.clear();
+        expectError([&] { catalog.replace(rows); }, "Запись 6. Заполните код группы");
+
+        sameData(catalog.rows(), original);
+        for (auto method : {Method::Tree, Method::Sorted})
+            expectPositions(catalog.search(method, {QueryKind::Year, 2024, 2024, {}}), {0, 2, 4});
+    });
     check("Генерация и сверка с прямым перебором", [] {
         for (bool ordered : {false, true}) {
             Catalog catalog;

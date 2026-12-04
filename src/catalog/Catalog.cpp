@@ -1,5 +1,5 @@
 #include "Catalog.h"
-#include <QSet>
+#include <algorithm>
 #include <random>
 #include <tuple>
 #include "algorithms/StableSort.h"
@@ -22,12 +22,25 @@ void validate(const Query &q) {
 }
 
 void Catalog::replace(Students rows) {
-    QSet<int> ids;
-    for (int i = 0; i < rows.GetSize(); ++i) {
+    const int size = rows.GetSize();
+    Positions positions(size);
+    for (int i = 0; i < size; ++i)
+        positions[i] = i;
+    stableSort(positions, [&](int left, int right) {
+        return rows[left].id < rows[right].id;
+    });
+
+    int firstDuplicate = size;
+    for (int i = 1; i < size; ++i) {
+        const int position = positions[i];
+        if (rows[positions[i - 1]].id == rows[position].id)
+            firstDuplicate = std::min(firstDuplicate, position);
+    }
+
+    for (int i = 0; i < size; ++i) {
         try {
             validate(rows[i]);
-            if (ids.contains(rows[i].id)) throw InvalidArgumentException("ID повторяется");
-            ids.insert(rows[i].id);
+            if (i == firstDuplicate) throw InvalidArgumentException("ID повторяется");
         } catch (const TreeException &error) {
             throw InvalidArgumentException("Запись " + std::to_string(i + 1) + ". " + error.what());
         }
