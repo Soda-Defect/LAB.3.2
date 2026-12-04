@@ -1,8 +1,10 @@
 #ifndef INDEXES_H
 #define INDEXES_H
 
+#include "algorithms/StableSort.h"
 #include "catalog/StudentRecord.h"
 #include "Dictionary.h"
+#include "SortedSequence.h"
 #include "smart_pointer/ShrdPtr.h"
 
 inline void appendPositions(Positions &result, const Positions &bucket) {
@@ -49,51 +51,52 @@ class SortedIndex {
         int first = 0;
         int end = 0;
     };
-    DynamicArray<int> positions_;
-    DynamicArray<Group> groups_;
-
-    int bound(const K &key, bool upper) const {
-        int left = 0, right = groups_.GetSize();
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            bool before = upper ? !(key < groups_[mid].key) : groups_[mid].key < key;
-            if (before) left = mid + 1;
-            else right = mid;
+    struct GroupLess {
+        bool operator()(const Group &left, const Group &right) const {
+            return left.key < right.key;
         }
-        return left;
-    }
+    };
+
+    Positions positions_;
+    SortedSequence<Group, GroupLess> groups_;
+
     Positions collect(int first, int end) const {
         Positions result;
         if (first == end) return result;
-        int last = groups_[end - 1].end;
-        result.Reserve(last - groups_[first].first);
-        for (int i = groups_[first].first; i < last; ++i)
+        const int start = groups_.Get(first).first;
+        const int stop = groups_.Get(end - 1).end;
+        result.Reserve(stop - start);
+        for (int i = start; i < stop; ++i)
             result.push_back(positions_[i]);
         return result;
     }
 public:
     template<class KeyOf>
     SortedIndex(const Students &rows, KeyOf keyOf) : positions_(rows.GetSize()) {
-        for (int i = 0; i < rows.GetSize(); ++i) positions_[i] = i;
-        if (rows.is_empty()) return;
-        std::stable_sort(&positions_[0], &positions_[0] + rows.GetSize(), [&](int a, int b) {
+        const int size = rows.GetSize();
+        if(size == 0) return;
+        for (int i = 0; i <size; ++i)
+            positions_[i] = i;
+        stableSort(positions_, [&](int a, int b) {
             return keyOf(rows[a]) < keyOf(rows[b]);
         });
-        for (int i = 0; i < rows.GetSize(); ++i) {
-            auto key = keyOf(rows[positions_[i]]);
-            if (groups_.is_empty() || groups_.Back().key != key)
-                groups_.push_back({key, i, i + 1});
-            else
-                groups_.Back().end = i + 1;
+        for (int first = 0; first < size;) {
+            const auto key = keyOf(rows[positions_[first]]);
+            int end = first + 1;
+            while(end < size && !(key < keyOf(rows[positions_[end]])))
+                ++end;
+            groups_.Add({key, first, end});
+            first = end;
         }
     }
     Positions exact(const K &key) const {
-        int i = bound(key, false);
-        if (i == groups_.GetSize() || groups_[i].key != key) return {};
-        return collect(i, i + 1);
+        const int index = groups_.IndexOf(Group{key});
+        if (index == -1) return {};
+        return collect(index, index + 1);
     }
     Positions range(const K &low, const K &high) const {
-        return collect(bound(low, false), bound(high, true));
+        if (high < low) return {};
+        return collect(groups_.LowerBound(Group{low}), groups_.UpperBound(Group{high}));
     }
 };
 

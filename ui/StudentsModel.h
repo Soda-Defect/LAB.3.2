@@ -4,7 +4,7 @@
 #include <QAbstractTableModel>
 #include "catalog/Catalog.h"
 
-class StudentsModel final : public QAbstractTableModel {
+class StudentsModel : public QAbstractTableModel {
     const Catalog &catalog_;
     bool all_;
     int count_ = 0;

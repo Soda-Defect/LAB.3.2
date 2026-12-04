@@ -1,6 +1,8 @@
 #include "Catalog.h"
 #include <QSet>
 #include <random>
+#include <tuple>
+#include "algorithms/StableSort.h"
 
 static bool validYear(int year) { return year >= 1000 && year <= 9999; }
 
@@ -54,8 +56,8 @@ Students generateStudents(int count, bool ordered, unsigned seed) {
     for (int i = 0; i < count; ++i)
         rows[i] = {i + 1, names[name(random)], year(random),
                    QString("ИВТ-%1").arg(group(random), 2, 10, QChar('0'))};
-    if (ordered && count > 1)
-        std::stable_sort(&rows[0], &rows[0] + count, [](const StudentRecord &a, const StudentRecord &b) {
+    if (ordered)
+        stableSort(rows, [](const StudentRecord &a, const StudentRecord &b) {
             return std::tie(a.year, a.group) < std::tie(b.year, b.group);
         });
     return rows;

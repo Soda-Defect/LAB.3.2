@@ -9,7 +9,7 @@ class StudentsModel;
 class QLabel;
 class QTabWidget;
 
-class MainWindow final : public QMainWindow {
+class MainWindow : public QMainWindow {
     Catalog catalog_;
     Measurements history_;
     QTabWidget *tabs_;

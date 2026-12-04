@@ -18,7 +18,7 @@ public:
 };
 
 template<class K, class V>
-class TreeDictionary final : public IDictionary<K, V> {
+class TreeDictionary : public IDictionary<K, V> {
     BinaryTree<K, V> tree_{true};
 public:
     int GetCount() const override { return tree_.Count(); }
