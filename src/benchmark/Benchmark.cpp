@@ -40,17 +40,17 @@ Measurements compareMethods(const Students &rows, QueryKind kind, int requests) 
 }
 
 void saveMeasurements(const Measurements &results, const QString &fileName) {
-    QByteArray csv = "method,query_type,students,requests,matches,build_ns,search_ns\r\n";
+    QByteArray csv = "method;query_type;students;requests;matches;build_ns;search_ns\r\n";
     for (int i = 0; i < results.GetSize(); ++i) {
         const auto &r = results[i];
-        csv += (r.method == Method::Tree ? "tree," : "sorted,");
+        csv += (r.method == Method::Tree ? "tree;" : "sorted;");
         switch (r.kind) {
-        case QueryKind::Year: csv += "year,"; break;
-        case QueryKind::Range: csv += "range,"; break;
-        case QueryKind::Group: csv += "year_group,"; break;
+        case QueryKind::Year: csv += "year;"; break;
+        case QueryKind::Range: csv += "range;"; break;
+        case QueryKind::Group: csv += "year_group;"; break;
         }
-        csv += QByteArray::number(r.students) + ',' + QByteArray::number(r.requests) + ',' +
-               QByteArray::number(r.matches) + ',' + QByteArray::number(r.buildNs) + ',' +
+        csv += QByteArray::number(r.students) + ';' + QByteArray::number(r.requests) + ';' +
+               QByteArray::number(r.matches) + ';' + QByteArray::number(r.buildNs) + ';' +
                QByteArray::number(r.searchNs) + "\r\n";
     }
     saveBytes(fileName, csv);
