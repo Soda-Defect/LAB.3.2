@@ -4,14 +4,14 @@
 #include <QStringList>
 #include <utility>
 
-static const QByteArray header = "id,full_name,admission_year,group_code";
+static const QByteArray header = "id;full_name;admission_year;group_code";
 
 static std::string context(int record) {
     return record == 0 ? "Заголовок CSV. " : "Запись " + std::to_string(record) + ". ";
 }
 
 static QByteArray encode(QString value) {
-    if (value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')) {
+    if (value.contains(';') || value.contains('"') || value.contains('\n') || value.contains('\r')) {
         value.replace("\"", "\"\"");
         value = '"' + value + '"';
     }
@@ -25,12 +25,13 @@ void saveBytes(const QString &fileName, const QByteArray &bytes) {
 }
 
 void saveCatalog(const Catalog &catalog, const QString &fileName) {
-    QByteArray csv = header + "\r\n";
+    QByteArray csv("\xEF\xBB\xBF");
+    csv += header + "\r\n";
     const auto &rows = catalog.rows();
     for (int i = 0; i < rows.GetSize(); ++i) {
         const auto &s = rows[i];
-        csv += QByteArray::number(s.id) + ',' + encode(s.fullName) + ',' +
-               QByteArray::number(s.year) + ',' + encode(s.group) + "\r\n";
+        csv += QByteArray::number(s.id) + ';' + encode(s.fullName) + ';' +
+               QByteArray::number(s.year) + ';' + encode(s.group) + "\r\n";
     }
     saveBytes(fileName, csv);
 }
@@ -65,7 +66,7 @@ class CatalogReader {
     void finishRecord() {
         finishField();
         if (record_ == 0) {
-            if (fields_ != QString::fromLatin1(header).split(','))
+            if (fields_ != QString::fromLatin1(header).split(';'))
                 throw ParseException("Ожидается заголовок " + header.toStdString());
         } else {
             if (fields_.size() != 4) throw ParseException(context(record_) + "Ожидаются четыре поля");
@@ -87,7 +88,7 @@ public:
             if (mode_ == Mode::Quoted) {
                 if (c == '"') mode_ = Mode::AfterQuote;
                 else field_ += c;
-            } else if (c == ',') {
+            } else if (c == ';') {
                 finishField();
             } else if (c == '\r' || c == '\n') {
                 if (c == '\r' && pos + 1 < bytes.size() && bytes.at(pos + 1) == '\n') ++pos;
