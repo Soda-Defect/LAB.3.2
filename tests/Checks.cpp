@@ -138,7 +138,7 @@ CheckReport runChecks() {
     });
     QTemporaryDir dir;
     const QString path = dir.filePath("каталог.csv");
-    const QByteArray header = "id,full_name,admission_year,group_code\r\n";
+    const QByteArray header = "id;full_name;admission_year;group_code\r\n";
     check("CSV — кириллица, кавычки, запятые и переносы строк", [&] {
         require(dir.isValid(), "Не удалось создать временный каталог");
         Catalog before, after;
@@ -157,15 +157,15 @@ CheckReport runChecks() {
         Catalog catalog;
         auto rows = sample();
         catalog.replace(rows);
-        for (const QByteArray &bad : QList<QByteArray>{"1,B,2023,X", "2,B,20,X", "2,B,02023,X",
-                 "-5,B,2020,X", "2,B,2020", "2,\"B,2020,X", "2,\"B\"x,2020,X",
-                 "2,B,2020, ", "2,\xff,2020,X", "2,A\"B,2020,X"}) {
-            saveBytes(path, header + "1,A,2024,G\n" + bad);
+        for (const QByteArray &bad : QList<QByteArray>{"1;B;2023;X", "2;B;20;X", "2;B;02023;X",
+                 "-5;B;2020;X", "2;B;2020", "2;\"B;2020;X", "2;\"B\"x;2020,X",
+                 "2;B;2020, ", "2;\xff;2020;X", "2;A\"B;2020;X"}) {
+            saveBytes(path, header + "1;A;2024;G\n" + bad);
             expectError([&] { loadCatalog(catalog, path); }, "Запись 2");
             sameData(catalog.rows(), rows);
             expectPositions(catalog.search(Method::Tree, {QueryKind::Year, 2024, 2024, {}}), {0, 2, 4});
         }
-        for (const auto &data : {QByteArray{}, QByteArray("id,name\n")}) {
+        for (const auto &data : {QByteArray{}, QByteArray("id;name\n")}) {
             saveBytes(path, data);
             expectError([&] { loadCatalog(catalog, path); });
             sameData(catalog.rows(), rows);
@@ -188,8 +188,8 @@ CheckReport runChecks() {
                     results[0].matches >= 25 && results[1].requests == 25, "Ошибка замеров");
             saveMeasurements(results, path);
             auto bytes = readFile(path);
-            require(bytes.contains("build_ns,search_ns") && bytes.contains("tree,") &&
-                    bytes.contains("sorted,") && bytes.count('\n') == 3, "Ошибка файла замеров");
+            require(bytes.contains("build_ns;search_ns") && bytes.contains("tree;") &&
+                    bytes.contains("sorted;") && bytes.count('\n') == 3, "Ошибка файла замеров");
         }
     });
     int total = report.lines.size();
