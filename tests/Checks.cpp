@@ -138,6 +138,7 @@ CheckReport runChecks() {
     });
     QTemporaryDir dir;
     const QString path = dir.filePath("каталог.csv");
+    const QByteArray bom("\xEF\xBB\xBF");
     const QByteArray header = "id;full_name;admission_year;group_code\r\n";
     check("CSV — кириллица, кавычки, запятые и переносы строк", [&] {
         require(dir.isValid(), "Не удалось создать временный каталог");
@@ -147,8 +148,7 @@ CheckReport runChecks() {
         before.replace(rows);
         saveCatalog(before, path);
         auto bytes = readFile(path);
-        require(bytes.contains("\"\"") && bytes.startsWith(header), "Неверный формат CSV");
-        saveBytes(path, QByteArray("\xef\xbb\xbf") + bytes.trimmed());
+        require(bytes.contains("\"\"") && bytes.startsWith(bom+header), "Неверный формат CSV");
         loadCatalog(after, path);
         sameData(before.rows(), after.rows());
         expectPositions(after.search(Method::Sorted, {QueryKind::Group, 2024, 2024, "Б"}), {0});
@@ -158,8 +158,8 @@ CheckReport runChecks() {
         auto rows = sample();
         catalog.replace(rows);
         for (const QByteArray &bad : QList<QByteArray>{"1;B;2023;X", "2;B;20;X", "2;B;02023;X",
-                 "-5;B;2020;X", "2;B;2020", "2;\"B;2020;X", "2;\"B\"x;2020,X",
-                 "2;B;2020, ", "2;\xff;2020;X", "2;A\"B;2020;X"}) {
+                 "-5;B;2020;X", "2;B;2020", "2;\"B;2020;X", "2;\"B\"x;2020;X",
+                 "2;B;2020; ", "2;\xff;2020;X", "2;A\"B;2020;X"}) {
             saveBytes(path, header + "1;A;2024;G\n" + bad);
             expectError([&] { loadCatalog(catalog, path); }, "Запись 2");
             sameData(catalog.rows(), rows);
@@ -176,7 +176,7 @@ CheckReport runChecks() {
     check("CSV — пустой каталог", [&] {
         Catalog catalog;
         saveCatalog(catalog, path);
-        require(readFile(path) == header, "Ожидается только заголовок");
+        require(readFile(path) == bom + header, "Ожидается только заголовок");
         catalog.replace(sample());
         loadCatalog(catalog, path);
         require(catalog.rows().is_empty(), "Каталог должен быть пуст");
