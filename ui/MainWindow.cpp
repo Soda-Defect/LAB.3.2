@@ -1,10 +1,11 @@
 #include "MainWindow.h"
 #include "StudentsModel.h"
 #include "csv/Csv.h"
-#include "Checks.h"
 #include <QtWidgets>
 #include <QtConcurrent/QtConcurrentRun>
+#include <QDir>
 #include <QFutureWatcher>
+#include <QProcess>
 #include <limits>
 
 namespace {
@@ -252,9 +253,30 @@ QWidget *MainWindow::testPage() {
     report->setReadOnly(true);
     layout->addWidget(start, 0, Qt::AlignLeft);
     layout->addWidget(report);
-    connect(start, &QPushButton::clicked, this, [=] { run([&] {
-        auto results = runChecks();
-        report->setPlainText(results.lines.join('\n'));
-    }); });
+    auto *process = new QProcess(page);
+    process->setProgram(QDir(QCoreApplication::applicationDirPath()).filePath(CATALOG_TESTS_FILENAME));
+    process->setArguments({QStringLiteral("--gtest_filter=*")});
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(start, &QPushButton::clicked, page, [=] {
+        start->setEnabled(false);
+        report->clear();
+        process->start();
+    });
+    connect(process, &QProcess::errorOccurred, page, [=](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            report->setPlainText("Ошибка запуска тестов. " + process->errorString());
+            start->setEnabled(true);
+        }
+    });
+    connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), page,
+            [=](int exitCode, QProcess::ExitStatus status) {
+        auto output = QString::fromUtf8(process->readAll());
+        if (status == QProcess::CrashExit)
+            output += "\nОшибка — процесс тестов аварийно завершился.";
+        else if (exitCode != 0 && !output.contains("Итог:"))
+            output += QString("\nОшибка — код завершения процесса тестов: %1.").arg(exitCode);
+        report->setPlainText(output);
+        start->setEnabled(true);
+    });
     return page;
 }
