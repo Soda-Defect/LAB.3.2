@@ -21,6 +21,9 @@ template<class K, class V>
 class TreeDictionary : public IDictionary<K, V> {
     BinaryTree<K, V> tree_{true};
 public:
+    TreeDictionary() = default;
+
+    explicit TreeDictionary(const DynamicArray<KeyValue<K, V>> &entries) : tree_(BinaryTree<K, V>::FromLevelOrder(entries, true)) {} 
     int GetCount() const override { return tree_.Count(); }
     int GetCapacity() const override { return std::numeric_limits<int>::max(); }
     bool ContainsKey(const K &key) const override { return tree_.Contains(key); }

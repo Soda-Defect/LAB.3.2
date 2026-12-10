@@ -14,23 +14,42 @@ inline void appendPositions(Positions &result, const Positions &bucket) {
 
 template<class K>
 class TreeIndex {
-    TreeDictionary<K, ShrdPtr<Positions>> groups_;
+    using Bucket = ShrdPtr<Positions>;
+    using Entry = KeyValue<K, Bucket>;
+
+    TreeDictionary<K, Bucket> groups_;
+
+    template<class KeyOf>
+    static DynamicArray<Entry> BuildEntries(const Students &rows, KeyOf &keyOf) {
+        const int size = rows.GetSize();
+        Positions positions(size);
+        for (int i = 0; i < size; ++i)
+            positions[i] = i;
+
+        stableSort(positions, [&](int left, int right) {
+            return keyOf(rows[left]) < keyOf(rows[right]);
+        });
+
+        DynamicArray<Entry> entries;
+        for (int first = 0; first < size;) {
+            const K key = keyOf(rows[positions[first]]);
+            int end = first + 1;
+            while (end < size && !(key < keyOf(rows[positions[end]])))
+                ++end;
+
+            auto bucket = makeShrd<Positions>(end - first);
+            for (int i = first; i < end; ++i)
+                (*bucket)[i - first] = positions[i];
+
+            entries.push_back({key, bucket});
+            first = end;
+        }
+        return entries;
+    }
+
 public:
     template<class KeyOf>
-    TreeIndex(const Students &rows, KeyOf keyOf) {
-        for (int i = 0; i < rows.GetSize(); ++i) {
-            const auto key = keyOf(rows[i]);
-            const auto *existing = groups_.Find(key);
-            if (existing) {
-                auto bucket = *existing;
-                bucket->push_back(i);
-            } else {
-                auto bucket = makeShrd<Positions>();
-                bucket->push_back(i);
-                groups_.Add(key, bucket);
-            }
-        }
-    }
+    TreeIndex(const Students &rows, KeyOf keyOf) : groups_(BuildEntries(rows, keyOf)) {}
     Positions exact(const K &key) const {
         Positions result;
         if (const auto *bucket = groups_.Find(key))
