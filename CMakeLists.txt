@@ -21,6 +21,7 @@ add_library(catalog
     src/catalog/Catalog.cpp
     src/catalog/Catalog.h
     src/catalog/StudentRecord.h
+    src/search/AvlTree.h
     src/search/Dictionary.h
     src/search/Indexes.h
     src/csv/Csv.cpp

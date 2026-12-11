@@ -2,7 +2,7 @@
 #define DICTIONARY_H
 
 #include <limits>
-#include "BinaryTree/BinaryTree.h"
+#include "AvlTree.h"
 #include "containers/LinkedList.h"
 
 template<class K, class V>
@@ -19,15 +19,17 @@ public:
 
 template<class K, class V>
 class TreeDictionary : public IDictionary<K, V> {
-    BinaryTree<K, V> tree_{true};
+    AvlTree<K, V> tree_;
 public:
-    TreeDictionary() = default;
-
-    explicit TreeDictionary(const DynamicArray<KeyValue<K, V>> &entries) : tree_(BinaryTree<K, V>::FromLevelOrder(entries, true)) {} 
     int GetCount() const override { return tree_.Count(); }
     int GetCapacity() const override { return std::numeric_limits<int>::max(); }
-    bool ContainsKey(const K &key) const override { return tree_.Contains(key); }
-    const V &Get(const K &key) const override { return tree_.Get(key); }
+    bool ContainsKey(const K &key) const override { return Find(key) != nullptr; }
+    const V &Get(const K &key) const override {
+        const auto *value = Find(key);
+        if (!value)
+            throw PathException("Ключ не найден");
+        return *value;
+    }
     void Add(const K &key, const V &value) override { tree_.Add(key, value); }
     void Remove(const K &key) override {
         if (!tree_.Remove(key))
@@ -39,7 +41,7 @@ public:
     }
     template<class Visitor>
     void VisitRange(const K &low, const K &high, Visitor visit) const {
-        LinkedList<const Node<K, V> *> path;
+        LinkedList<const typename AvlTree<K, V>::Node *> path;
         auto *node = tree_.Root();
         while (node || !path.IsEmpty()) {
             while (node) {

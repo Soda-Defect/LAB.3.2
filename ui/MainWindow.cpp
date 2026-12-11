@@ -141,7 +141,7 @@ QWidget *MainWindow::searchPage() {
     auto *form = new QHBoxLayout;
     auto *method = new QComboBox;
     method->setObjectName("searchMethod");
-    method->addItems({"Дерево поиска", "Двоичный поиск"});
+    method->addItems({"AVL-дерево", "Двоичный поиск"});
     auto *kind = queryKinds();
     kind->setObjectName("searchKind");
     auto *year = spin(1000, 9999, 2024, "searchYear");
@@ -226,7 +226,7 @@ QWidget *MainWindow::benchmarkPage() {
             for (int i = 0; i < outcome.results.GetSize(); ++i) {
                 const auto &r = outcome.results[i];
                 history_.push_back(r);
-                QStringList values{r.method == Method::Tree ? "Дерево" : "Двоичный поиск",
+                QStringList values{r.method == Method::Tree ? "AVL-дерево" : "Двоичный поиск",
                     kind->itemText(static_cast<int>(r.kind)), QString::number(r.students),
                     QString::number(r.requests), QString::number(r.matches),
                     QString::number(r.buildNs / 1e6, 'f', 6), QString::number(r.searchNs / 1e6, 'f', 6)};
