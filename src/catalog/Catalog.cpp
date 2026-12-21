@@ -1,4 +1,5 @@
 #include "Catalog.h"
+#include <QString>
 #include <algorithm>
 #include <random>
 #include <tuple>
@@ -6,18 +7,22 @@
 
 static bool validYear(int year) { return year >= 1000 && year <= 9999; }
 
+static bool isBlank(const std::string &value) {
+    return QString::fromStdString(" " + value).trimmed().isEmpty();
+}
+
 void validate(const StudentRecord &s) {
     if (s.id <= 0) throw InvalidArgumentException("ID должен быть положительным");
-    if (s.fullName.trimmed().isEmpty()) throw InvalidArgumentException("Заполните ФИО");
+    if (isBlank(s.fullName)) throw InvalidArgumentException("Заполните ФИО");
     if (!validYear(s.year)) throw InvalidArgumentException("Год поступления должен быть четырёхзначным");
-    if (s.group.trimmed().isEmpty()) throw InvalidArgumentException("Заполните код группы");
+    if (isBlank(s.group)) throw InvalidArgumentException("Заполните код группы");
 }
 
 void validate(const Query &q) {
     if (!validYear(q.year)) throw InvalidArgumentException("Некорректный год");
     if (q.kind == QueryKind::Range && (!validYear(q.lastYear) || q.lastYear < q.year))
         throw InvalidArgumentException("Проверьте границы диапазона лет");
-    if (q.kind == QueryKind::Group && q.group.trimmed().isEmpty())
+    if (q.kind == QueryKind::Group && isBlank(q.group))
         throw InvalidArgumentException("Введите код группы для поиска");
 }
 
@@ -63,12 +68,13 @@ Positions Catalog::search(Method method, const Query &q) const {
 Students generateStudents(int count, bool ordered, unsigned seed) {
     Students rows(count);
     std::mt19937 random(seed);
-    std::uniform_int_distribution<int> year(2015, 2026), group(1, 12), name(0, 5);
-    const QString names[] = {"Анна Иванова", "Павел Смирнов", "Ольга Соколова",
-                             "Михаил Волков", "Мария Кузнецова", "Илья Орлов"};
+    std::uniform_int_distribution<int> year(2001, 2026), group(1, 12), name(0, 14);
+    const std::string names[] = {"Анна Иванова", "Павел Смирнов", "Ольга Соколова", "Алексей Павлов", "Григорий Семенов",
+                             "Михаил Волков", "Мария Кузнецова", "Илья Орлов", "Алена Одинцова", "Наталья Королева",
+                             "Гейб Ньюэлл", "Дональд Дак", "Эцио Аудиторе", "Геральт Ривский", "Иван Петров"};
     for (int i = 0; i < count; ++i)
         rows[i] = {i + 1, names[name(random)], year(random),
-                   QString("ИВТ-%1").arg(group(random), 2, 10, QChar('0'))};
+                   QString("ИВТ-%1").arg(group(random), 2, 10, QChar('0')).toStdString()};
     if (ordered)
         stableSort(rows, [](const StudentRecord &a, const StudentRecord &b) {
             return std::tie(a.year, a.group) < std::tie(b.year, b.group);

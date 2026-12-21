@@ -43,9 +43,9 @@ inline void expectRows(const Students &actual, const Students &expected) {
     for (int i = 0; i < expected.GetSize(); ++i) {
         SCOPED_TRACE("Запись " + std::to_string(i + 1));
         EXPECT_EQ(actual[i].id, expected[i].id) << "ID";
-        EXPECT_EQ(actual[i].fullName.toStdString(), expected[i].fullName.toStdString()) << "ФИО";
+        EXPECT_EQ(actual[i].fullName, expected[i].fullName) << "ФИО";
         EXPECT_EQ(actual[i].year, expected[i].year) << "Год поступления";
-        EXPECT_EQ(actual[i].group.toStdString(), expected[i].group.toStdString()) << "Код группы";
+        EXPECT_EQ(actual[i].group, expected[i].group) << "Код группы";
     }
 }
 

@@ -113,7 +113,7 @@ QWidget *MainWindow::catalogPage() {
     layout->addWidget(catalogCount_);
     layout->addWidget(table(all_, "catalogTable"));
     connect(add, &QPushButton::clicked, this, [=] { run([&] {
-        catalog_.add({id->value(), fullName->text(), year->value(), group->text()});
+        catalog_.add({id->value(), fullName->text().toStdString(), year->value(), group->text().toStdString()});
         changed();
         if (id->value() < id->maximum()) id->setValue(id->value() + 1);
         fullName->clear();
@@ -174,7 +174,7 @@ QWidget *MainWindow::searchPage() {
         found_->refresh();
         searchCount_->setText("Задайте условия поиска");
         const auto algorithm = method->currentIndex() == 0 ? Method::Tree : Method::Sorted;
-        auto result = catalog_.search(algorithm, {currentKind(kind), year->value(), upper->value(), group->text()});
+        auto result = catalog_.search(algorithm, {currentKind(kind), year->value(), upper->value(), group->text().toStdString()});
         found_->refresh(std::move(result));
         searchCount_->setText(QString("Найдено записей: %1").arg(found_->rowCount()));
     }); });

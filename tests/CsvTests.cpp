@@ -28,7 +28,7 @@ TEST(CsvTests, RoundTripsSpecialCharacters) {
     const CsvFiles files;
     Catalog source;
     auto rows = sampleStudents();
-    rows[2].group.prepend(QChar(0xfeff));
+    rows[2].group.insert(0, "\xEF\xBB\xBF");
     rows[4].group = "А;1";
     source.replace(rows);
     saveCatalog(source, files.file());

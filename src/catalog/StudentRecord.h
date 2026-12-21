@@ -1,20 +1,20 @@
 #ifndef STUDENTRECORD_H
 #define STUDENTRECORD_H
 
-#include <QString>
+#include <string>
 #include <utility>
 #include "containers/DynamicArray.h"
 
 struct StudentRecord {
     int id = 0;
-    QString fullName;
+    std::string fullName;
     int year = 0;
-    QString group;
+    std::string group;
 };
 
 using Students = DynamicArray<StudentRecord>;
 using Positions = DynamicArray<int>;
-using GroupKey = std::pair<int, QString>;
+using GroupKey = std::pair<int, std::string>;
 
 enum class Method { Tree, Sorted };
 enum class QueryKind { Year, Range, Group };
@@ -23,7 +23,7 @@ struct Query {
     QueryKind kind = QueryKind::Year;
     int year = 2024;
     int lastYear = 2024;
-    QString group;
+    std::string group;
 };
 
 void validate(const StudentRecord &student);

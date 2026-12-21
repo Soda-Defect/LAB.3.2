@@ -1,4 +1,5 @@
 #include "StudentsModel.h"
+#include <QStringList>
 
 StudentsModel::StudentsModel(const Catalog &catalog, bool all, QObject *parent)
     : QAbstractTableModel(parent), catalog_(catalog), all_(all) { refresh(); }
@@ -19,9 +20,9 @@ QVariant StudentsModel::data(const QModelIndex &index, int role) const {
     const auto &s = catalog_.rows()[position];
     switch (index.column()) {
     case 0: return s.id;
-    case 1: return s.fullName;
+    case 1: return QString::fromStdString(" " + s.fullName).mid(1);
     case 2: return s.year;
-    case 3: return s.group;
+    case 3: return QString::fromStdString(" " + s.group).mid(1);
     default: return {};
     }
 }

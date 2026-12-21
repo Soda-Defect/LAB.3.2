@@ -10,12 +10,13 @@ static std::string context(int record) {
     return record == 0 ? "Заголовок CSV. " : "Запись " + std::to_string(record) + ". ";
 }
 
-static QByteArray encode(QString value) {
+static QByteArray encode(const std::string &text) {
+    QByteArray value = QByteArray::fromStdString(text);
     if (value.contains(';') || value.contains('"') || value.contains('\n') || value.contains('\r')) {
         value.replace("\"", "\"\"");
         value = '"' + value + '"';
     }
-    return value.toUtf8();
+    return value;
 }
 
 void saveBytes(const QString &fileName, const QByteArray &bytes) {
@@ -71,8 +72,8 @@ class CatalogReader {
         } else {
             if (fields_.size() != 4) throw ParseException(context(record_) + "Ожидаются четыре поля");
             if (fields_[2].size() != 4) throw ParseException(context(record_) + "Год должен содержать четыре цифры");
-            rows_.push_back({number(fields_[0], record_, "ID"), fields_[1],
-                             number(fields_[2], record_, "год"), fields_[3]});
+            rows_.push_back({number(fields_[0], record_, "ID"), fields_[1].toStdString(),
+                             number(fields_[2], record_, "год"), fields_[3].toStdString()});
         }
         fields_.clear();
         ++record_;

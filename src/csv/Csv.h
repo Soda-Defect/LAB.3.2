@@ -3,6 +3,7 @@
 
 #include "catalog/Catalog.h"
 #include <QByteArray>
+#include <QString>
 
 void loadCatalog(Catalog &catalog, const QString &fileName);
 void saveCatalog(const Catalog &catalog, const QString &fileName);

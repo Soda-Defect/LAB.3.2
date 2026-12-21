@@ -2,6 +2,7 @@
 #define BENCHMARK_H
 
 #include "catalog/StudentRecord.h"
+#include <QString>
 
 struct Measurement {
     Method method{};
