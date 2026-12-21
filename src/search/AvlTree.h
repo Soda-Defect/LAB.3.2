@@ -7,6 +7,7 @@
 #include "common/Exceptions.h"
 #include "domain/DomainTypes.h"
 #include "smart_pointer/UnqPtr.h"
+#include "AvlTreeAlgorithms.h"
 
 template<class K, class V>
 class AvlTree {
@@ -25,110 +26,40 @@ private:
     int count_ = 0;
     ValueLess<K> less_;
 
-    static int Height(const UnqPtr<Node> &node) noexcept {
-        return node ? node->height : 0;
-    }
-
-    static int BalanceFactor(const Node &node) noexcept {
-        return Height(node.left) - Height(node.right);
-    }
-
-    static void UpdateHeight(Node &node) noexcept {
-        node.height = 1 + std::max(Height(node.left), Height(node.right));
-    }
-
-    static void RotateLeft(UnqPtr<Node> &node) noexcept {
-        auto top = std::move(node->right);
-        node->right = std::move(top->left);
-        UpdateHeight(*node);
-        top->left = std::move(node);
-        UpdateHeight(*top);
-        node = std::move(top);
-    }
-
-    static void RotateRight(UnqPtr<Node> &node) noexcept {
-        auto top = std::move(node->left);
-        node->left = std::move(top->right);
-        UpdateHeight(*node);
-        top->right = std::move(node);
-        UpdateHeight(*top);
-        node = std::move(top);
-    }
-
-    static void Rebalance(UnqPtr<Node> &node) noexcept {
-        UpdateHeight(*node);
-        const int balance = BalanceFactor(*node);
-        if (balance > 1) {
-            if (BalanceFactor(*node->left) < 0)
-                RotateLeft(node->left);
-            RotateRight(node);
-        } else if (balance < -1) {
-            if (BalanceFactor(*node->right) > 0)
-                RotateRight(node->right);
-            RotateLeft(node);
-        }
-    }
-
-    void Insert(UnqPtr<Node> &node, const K &key, const V &value) {
-        if (!node) {
-            node = make_unq<Node>(key, value);
-            return;
-        }
-        if (less_(key, node->key))
-            Insert(node->left, key, value);
-        else if (less_(node->key, key))
-            Insert(node->right, key, value);
-        else
+    void Insert(Node &node, const K &key, const V &value) {
+        if (less_(key, node.key))
+            if (node.left) {
+                Insert(*node.left, key, value);
+                node.left = Rebalance(std::move(node.left));
+            } else {
+                node.left = make_unq<Node>(key, value);
+            }
+        else if (less_(key, node.key))
+            if (node.right) {
+                Insert(*node.right, key, value);
+                node.right = Rebalance(std::move(node.right));
+            } else {
+                node.right = make_unq<Node>(key, value);
+            }
+        else{
             throw OperationException("Ключ уже существует");
-        Rebalance(node);
-    }
-
-    static UnqPtr<Node> DetachMinimum(UnqPtr<Node> &node) noexcept {
-        if (!node->left) {
-            auto minimum = std::move(node);
-            node = std::move(minimum->right);
-            return minimum;
         }
-        auto minimum = DetachMinimum(node->left);
-        Rebalance(node);
-        return minimum;
     }
 
-    bool RemoveNode(UnqPtr<Node> &node, const K &key) {
-        if (!node)
+    bool RemoveNode(Node& node, const K& key) {
+        bool left = less_(key, node.key);
+        if (left ? !node.left : !node.right)
             return false;
-        if (less_(key, node->key)) {
-            if (!RemoveNode(node->left, key))
-                return false;
-        } else if (less_(node->key, key)) {
-            if (!RemoveNode(node->right, key))
-                return false;
+        Node& child = left ? *node.left : *node.right;
+        bool found = !less_(key, child.key) && !less_(child.key, key);
+        if (!found && !RemoveNode(child, key))
+            return false;
+        if (left) {
+            node.left = found ? EraseRoot(std::move(node.left)) : Rebalance(std::move(node.left));
         } else {
-            auto removed = std::move(node);
-            if (!removed->left) {
-                node = std::move(removed->right);
-                return true;
-            }
-            if (!removed->right) {
-                node = std::move(removed->left);
-                return true;
-            }
-            node = DetachMinimum(removed->right);
-            node->left = std::move(removed->left);
-            node->right = std::move(removed->right);
+            node.right = found ? EraseRoot(std::move(node.right)) : Rebalance(std::move(node.right));
         }
-        Rebalance(node);
         return true;
-    }
-
-    static UnqPtr<Node> Clone(const Node *node) {
-        if (!node)
-            return {};
-        auto copy = make_unq<Node>(node->key, node->value);
-        copy->left = Clone(node->left.Get());
-        copy->right = Clone(node->right.Get());
-        copy->height = node->height;
-        return copy;
     }
 
 public:
@@ -162,13 +93,25 @@ public:
     void Add(const K &key, const V &value) {
         if (count_ == std::numeric_limits<int>::max())
             throw SizeException("Слишком много узлов дерева");
-        Insert(root_, key, value);
+        if (root_) {
+            Insert(*root_, key, value);
+            root_ = Rebalance(std::move(root_));
+        } else {
+            root_ = make_unq<Node>(key, value);
+        }
         ++count_;
     }
 
     bool Remove(const K &key) {
-        if (!RemoveNode(root_, key))
+        if (!root_)
             return false;
+        if (!less_(key, root_->key) && !less_(root_->key, key)) {
+            root_ = EraseRoot(std::move(root_));
+        } else {
+            if (!RemoveNode(*root_, key))
+                return false;
+            root_ = Rebalance(std::move(root_));
+        }
         --count_;
         return true;
     }
