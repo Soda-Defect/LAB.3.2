@@ -68,13 +68,15 @@ Positions Catalog::search(Method method, const Query &q) const {
 Students generateStudents(int count, bool ordered, unsigned seed) {
     Students rows(count);
     std::mt19937 random(seed);
-    std::uniform_int_distribution<int> year(2001, 2026), group(1, 12), name(0, 14);
+    std::uniform_int_distribution<int> year(2001, 2026), group(1, 12), name(0, 14), prefix(0, 4);
     const std::string names[] = {"Анна Иванова", "Павел Смирнов", "Ольга Соколова", "Алексей Павлов", "Григорий Семенов",
                              "Михаил Волков", "Мария Кузнецова", "Илья Орлов", "Алена Одинцова", "Наталья Королева",
                              "Гейб Ньюэлл", "Дональд Дак", "Эцио Аудиторе", "Геральт Ривский", "Иван Петров"};
-    for (int i = 0; i < count; ++i)
-        rows[i] = {i + 1, names[name(random)], year(random),
-                   QString("ИВТ-%1").arg(group(random), 2, 10, QChar('0')).toStdString()};
+    const std::string prefixes[] = {"ИВТ", "ПИ", "ИБ", "БИ", "ПМИ"};                      
+    for (int i = 0; i < count; ++i){
+        std::string groupName = QString("%1-%2").arg(QString::fromStdString(prefixes[prefix(random)])).arg(group(random), 3, 10, QChar('0')).toStdString();
+        rows[i] = {i + 1, names[name(random)], year(random), groupName};
+    }
     if (ordered)
         stableSort(rows, [](const StudentRecord &a, const StudentRecord &b) {
             return std::tie(a.year, a.group) < std::tie(b.year, b.group);
