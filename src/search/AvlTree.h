@@ -34,7 +34,7 @@ private:
             } else {
                 node.left = make_unq<Node>(key, value);
             }
-        else if (less_(key, node.key))
+        else if (less_(node.key, key))
             if (node.right) {
                 Insert(*node.right, key, value);
                 node.right = Rebalance(std::move(node.right));

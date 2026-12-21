@@ -60,6 +60,7 @@ UnqPtr<Node> Rebalance(UnqPtr<Node> node) {
             node->right = RotateRight(std::move(node->right));
         return RotateLeft(std::move(node));
     }
+    return node;
 }
 
 template<class Node>
@@ -68,10 +69,8 @@ std::pair<UnqPtr<Node>, UnqPtr<Node>> DetachMinimum(UnqPtr<Node> node) {
         auto rest = std::move(node->right);
         return {std::move(node), std::move(rest)};
     }
-
     auto [minimum, rest] = DetachMinimum(std::move(node->left));
     node->left = std::move(rest);
-
     return {std::move(minimum), Rebalance(std::move(node))};
 }
 
@@ -79,15 +78,11 @@ template<class Node>
 UnqPtr<Node> EraseRoot(UnqPtr<Node> node) {
     if (!node->left)
         return std::move(node->right);
-
     if (!node->right)
         return std::move(node->left);
-
     auto [minimum, rest] = DetachMinimum(std::move(node->right));
-
     minimum->left = std::move(node->left);
     minimum->right = std::move(rest);
-
     return Rebalance(std::move(minimum));
 }
 
