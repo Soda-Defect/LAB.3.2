@@ -22,7 +22,7 @@ public:
 
 private:
     UnqPtr<Node> root_;
-    int count_ = 0;
+    int countNodes = 0;
     KeyLess<K> less_;
 
     static int BalanceFactor(const Node &node) {
@@ -145,18 +145,18 @@ private:
 
 public:
     AvlTree() = default;
-    AvlTree(const AvlTree &other) : root_(Clone(other.Root())), count_(other.count_) {}
+    AvlTree(const AvlTree &other) : root_(Clone(other.Root())), countNodes(other.countNodes) {}
     AvlTree(AvlTree &&other) noexcept
-        : root_(std::move(other.root_)), count_(std::exchange(other.count_, 0)) {}
+        : root_(std::move(other.root_)), countNodes(std::exchange(other.countNodes, 0)) {}
 
     AvlTree &operator=(AvlTree other) noexcept {
         root_.Swap(other.root_);
-        std::swap(count_, other.count_);
+        std::swap(countNodes, other.countNodes);
         return *this;
     }
 
     const Node *Root() const noexcept { return root_.Get(); }
-    int Count() const noexcept { return count_; }
+    int Count() const noexcept { return countNodes; }
 
     const Node *FindNode(const K &key) const {
         auto *node = Root();
@@ -172,7 +172,7 @@ public:
     }
 
     void Add(const K &key, const V &value) {
-        if (count_ == std::numeric_limits<int>::max())
+        if (countNodes == std::numeric_limits<int>::max())
             throw SizeException("Слишком много узлов дерева");
         if (root_) {
             Insert(*root_, key, value);
@@ -180,7 +180,7 @@ public:
         } else {
             root_ = make_unq<Node>(key, value);
         }
-        ++count_;
+        ++countNodes;
     }
 
     bool Remove(const K &key) {
@@ -193,7 +193,7 @@ public:
                 return false;
             root_ = Rebalance(std::move(root_));
         }
-        --count_;
+        --countNodes;
         return true;
     }
 };
